@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Albano träningslogg</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--mut:light-dark(#8a8a8e,#8e8e93);--line:light-dark(#d6d6db,#333336);--acc:light-dark(#d9a300,#ffd60a);--glass:light-dark(rgba(246,246,248,.82),rgba(38,38,40,.78));--card:light-dark(#f2f2f7,#121214);--up:light-dark(#1f9d55,#4cd964)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+main{max-width:1040px;margin:0 auto;padding:84px 20px 140px}
+.stamp{text-align:center;color:var(--mut);font-size:14px;margin:0 0 18px}
+h1{font-size:34px;line-height:1.05;margin:0 0 8px;font-weight:700}
+h2{font-size:28px;line-height:1.1;margin:40px 0 12px;font-weight:700}
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border:1px solid light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08));box-shadow:none;border-color:var(--line)}
+.circ{position:fixed;width:52px;height:52px;border-radius:0;display:grid;place-items:center;z-index:20;border:0}
+.circ svg,.pill svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:square;stroke-linejoin:miter}
+#back{top:14px;left:14px}
+#compose{bottom:22px;right:16px}
+.pill{position:fixed;z-index:20;display:flex;gap:4px;padding:4px 8px}
+.pill button{background:none;border:0;width:48px;height:44px;display:grid;place-items:center;}
+.pill button:focus-visible,.circ:focus-visible,.chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#topR{top:14px;right:14px}
+#tools{bottom:22px;left:16px}
+#menu{position:fixed;top:72px;right:14px;z-index:30;padding:6px;min-width:230px;display:none}
+#menu.on{display:block}
+#menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:12px 14px;font-size:16px}
+#menu button:hover{background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08))}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);padding:10px 18px;font-size:15px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:17px}
+th,td{border:1px solid var(--line);padding:0;text-align:left;vertical-align:top}
+thead th{font-weight:600;padding:10px 12px}
+tbody th{font-weight:400;width:28%}
+tbody th a{display:block;padding:10px 12px;color:var(--ink);text-decoration:none}
+tbody th a:hover{color:var(--acc)}
+td input{width:100%;background:none;border:0;color:var(--ink);font:inherit;padding:10px 12px;min-height:44px;font-size:17px}
+td input::placeholder{color:var(--ink);opacity:.9}
+td input:focus{outline:2px solid var(--acc);outline-offset:-2px;background:light-dark(rgba(217,163,0,.08),rgba(255,214,10,.08))}
+td.w{position:relative}
+td.w input{padding-right:34px;text-decoration:underline;text-decoration-color:var(--mut);text-underline-offset:4px}
+td.w span{position:absolute;right:12px;top:10px;color:var(--mut);pointer-events:none}
+td.flash{animation:fl 1.2s}
+@keyframes fl{from{background:light-dark(rgba(217,163,0,.3),rgba(255,214,10,.25))}}
+.add{background:none;border:1px solid var(--line);border-top:0;width:100%;text-align:left;color:var(--acc);padding:12px 12px;min-height:44px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.chip{border:1px solid var(--line);background:none;padding:8px 14px;font-size:15px;min-height:40px}
+.chip.on{background:var(--acc);color:#000;border-color:var(--acc);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);padding:12px 14px}
+.kpi b{display:block;font-size:28px;line-height:1.1;font-weight:700}
+.kpi b.up{color:var(--up)}
+.kpi small{color:var(--mut);font-size:14px}
+.chartbox{background:var(--card);border:1px solid var(--line);padding:12px 12px 6px}
+.rd{font-size:15px;color:var(--mut);min-height:22px;padding:0 4px}
+.rd b{color:var(--ink)}
+svg.ch{width:100%;height:240px;display:block;touch-action:pan-y}
+svg.ch text{fill:var(--mut);font-size:12px}
+.feed{list-style:none;margin:14px 0 0;padding:0}
+.feed li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px;flex-wrap:wrap}
+.feed time{color:var(--mut);width:64px;flex:none}
+.feed a{color:var(--ink);font-weight:600;text-decoration:none}
+.feed .ch-up{color:var(--up)}
+.empty{color:var(--mut);font-size:15px;padding:8px 4px}
+#banner{display:none;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);padding:10px 14px;margin-bottom:14px;font-size:15px}
+#banner.on{display:block}
+.title-in{font-size:34px;font-weight:700;line-height:1.1;background:none;border:0;color:var(--ink);width:100%;padding:4px 0;font-family:inherit}
+.title-in:focus{outline:none;border-bottom:2px solid var(--acc)}
+.sub{color:var(--mut);margin:0 0 16px;font-size:15px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);padding:3px;margin:16px 0 10px;max-width:520px}
+.seg button{flex:1;border:0;background:none;padding:8px 4px;font-size:14px;min-height:38px}
+.seg button.on{background:light-dark(#fff,#3a3a3c);font-weight:600}
+.hist td,.hist th{padding:10px 12px}
+.hist{min-width:520px}
+.hist td.del{width:48px;padding:0;text-align:center}
+.hist td.del button{background:none;border:0;color:var(--mut);width:44px;height:44px;font-size:20px}
+.hist td.del button:hover{color:#ff453a}
+.danger{background:none;border:1px solid var(--line);color:#ff453a;padding:10px 16px;margin-top:28px;min-height:44px}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.sheetbg.on{display:flex}
+.sheet{background:light-dark(#fff,#1c1c1e);padding:20px;width:100%;max-width:520px}
+.sheet h3{margin:0 0 14px;font-size:20px}
+.sheet label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+.sheet input,.sheet select{width:100%;font-size:16px;padding:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.row{display:flex;gap:10px;margin-top:18px}
+.row button{flex:1;min-height:46px;border:0;font-weight:600}
+.btn-p{background:var(--acc);color:#000}
+.btn-s{background:var(--card)}
+@media(max-width:600px){main{padding:76px 12px 130px}h1,.title-in{font-size:30px}h2{font-size:24px}.kpi b{font-size:22px}table{font-size:16px}}
+@media(prefers-reduced-motion:reduce){td.flash{animation:none}#toast{transition:none}}
+</style>
+</head>
+<body>
+<button id="back" class="circ glass" aria-label="Tillbaka"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<div id="topR" class="pill glass">
+  <button id="share" aria-label="Kopiera som text"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
+  <button id="more" aria-label="Fler val"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></svg></button>
+</div>
+<div id="menu" class="glass" role="menu">
+  <button data-act="new">Ny övning</button>
+  <button data-act="overview">Visa utveckling</button>
+  <button data-act="text">Kopiera som text</button>
+  <button data-act="json">Kopiera all data (JSON)</button>
+  <button data-act="import">Importera data (JSON)</button>
+  <button data-act="logout" id="mLogout">Logga ut</button>
+</div>
+<div id="tools" class="pill glass">
+  <button id="tOver" aria-label="Utveckling"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></button>
+  <button id="tHist" aria-label="Senaste ändringar"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12h1M4 18h1"/></svg></button>
+  <button id="tTop" aria-label="Till toppen"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M8 13l4-4 4 4"/></svg></button>
+</div>
+<button id="compose" class="circ glass" aria-label="Ny övning"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+
+<main>
+  <div id="noteV">
+    <p class="stamp" id="stamp">Laddar…</p>
+    <div id="banner"></div>
+    <h1>Albano träningslogg</h1>
+    <section id="over">
+      <h2 style="margin-top:20px">Utveckling</h2>
+      <div class="chips" id="pchips"></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="chartbox"><div class="rd" id="ord"></div><svg class="ch" id="ochart"></svg></div>
+      <h2 id="feedH" style="font-size:22px;margin-top:28px">Senaste ändringar</h2>
+      <ul class="feed" id="feed"></ul>
+    </section>
+    <div id="tables"></div>
+  </div>
+  <div id="detV" hidden></div>
+</main>
+
+<div class="sheetbg" id="sheetbg">
+  <form class="sheet" id="sheet">
+    <h3>Ny övning</h3>
+    <label for="nName">Namn</label><input id="nName" required autocomplete="off">
+    <label for="nProg">Pass</label><select id="nProg"></select>
+    <label for="nT">Mål reps</label><input id="nT" placeholder="8–10" autocomplete="off">
+    <label for="nW">Vikt (kg)</label><input id="nW" inputmode="decimal" autocomplete="off">
+    <div class="row"><button type="button" class="btn-s" id="nCancel">Avbryt</button><button class="btn-p">Lägg till</button></div>
+  </form>
+</div>
+<div class="sheetbg" id="loginbg">
+  <form class="sheet" id="login">
+    <h3>Logga in</h3>
+    <label for="lEmail">E-post</label><input id="lEmail" type="email" autocomplete="username" required>
+    <label for="lPass">Lösenord</label><input id="lPass" type="password" autocomplete="current-password" required minlength="6">
+    <p class="sub" id="lMsg" style="margin:12px 0 0"></p>
+    <div class="row"><button type="button" class="btn-s" id="lSignup">Skapa konto</button><button class="btn-p">Logga in</button></div>
+  </form>
+</div>
+<div class="sheetbg" id="impbg">
+  <form class="sheet" id="imp">
+    <h3>Importera data</h3>
+    <p class="sub">Klistra in det du kopierat med "Kopiera all data". Det ersätter övningarna med samma namn.</p>
+    <label for="impT">Data</label><textarea id="impT" rows="6" style="width:100%;font-size:16px;padding:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></textarea>
+    <div class="row"><button type="button" class="btn-s" id="impC">Avbryt</button><button class="btn-p">Importera</button></div>
+  </form>
+</div>
+<div id="toast" class="glass"></div>
+
+<script src="supabase.js"></script>
+<script>
+// Fyll i från Supabase: Project Settings → API
+window.SUPABASE_URL='';
+window.SUPABASE_KEY='';
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const PROGS=['UPPER','PUSH','PULL','BEN'];
+const MON=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate())};
+const fd=(d,yr)=>{const[y,m,dd]=String(d).split('-');return +dd+' '+MON[+m-1]+((yr||+y!==new Date().getFullYear())?' '+y:'')};
+const num=v=>{const m=String(v??'').replace(',','.').match(/-?\d+(\.\d+)?/);return m?+m[0]:null};
+const fmt=(v,dec=1)=>v==null||isNaN(v)?'–':(Math.round(v*10**dec)/10**dec).toLocaleString('sv-SE');
+const tOf=d=>Date.parse(d+'T12:00:00');
+
+let db=null,EX=new Map(),ready=false,prog='Alla',kind='e';
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)};
+
+/* ---------- metrics ---------- */
+const isBW=ex=>(ex.hist||[]).every(e=>!(num(e.w)>0))&&!(num(ex.w)>0);
+function metric(e,k,bw){
+  const reps=(e.s||[]).map(num).filter(x=>x!=null),w=num(e.w)||0,best=reps.length?Math.max(...reps):0,tot=reps.reduce((a,b)=>a+b,0);
+  if(k==='w')return w; if(k==='r')return tot; if(k==='v')return w*tot;
+  return bw||w<=0?tot:w*(1+best/30);
+}
+const list=()=>[...EX.values()].sort((a,b)=>PROGS.indexOf(a.prog)-PROGS.indexOf(b.prog)||(a.ord??0)-(b.ord??0)||String(a.name).localeCompare(b.name));
+
+/* ---------- chart ---------- */
+const NS='http://www.w3.org/2000/svg';
+function chart(svg,rd,pts,unit){svg._p=pts;svg._u=unit;svg._rd=rd;draw(svg)}
+function draw(svg){
+  const pts=svg._p||[],W=svg.clientWidth||600,H=svg.clientHeight||240,rd=svg._rd,u=svg._u||'';
+  const L=44,R=18,T=18,B=28;
+  if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Inget loggat ännu</text>`;if(rd)rd.textContent='';return}
+  const ts=pts.map(p=>tOf(p.d)),vs=pts.map(p=>p.v);
+  let t0=Math.min(...ts),t1=Math.max(...ts);if(t0===t1){t0-=864e5*3;t1+=864e5*3}
+  let v0=Math.min(...vs),v1=Math.max(...vs);const span=v1-v0||Math.max(Math.abs(v1)*.1,1);v0-=span*.2;v1+=span*.2;
+  const x=t=>L+(t-t0)/(t1-t0)*(W-L-R),y=v=>T+(1-(v-v0)/(v1-v0))*(H-T-B);
+  let h='';
+  for(let i=0;i<4;i++){const v=v0+(v1-v0)*i/3,yy=y(v);h+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${yy+4}" text-anchor="end">${esc(fmt(v,v1-v0<10?1:0))}</text>`}
+  h+=`<text x="${L}" y="${H-8}">${esc(fd(pts[0].d))}</text>`;
+  if(pts.length>1)h+=`<text x="${W-R}" y="${H-8}" text-anchor="end">${esc(fd(pts.at(-1).d))}</text>`;
+  const P=pts.map((p,i)=>[x(ts[i]),y(p.v)]);
+  if(P.length>1){
+    h+=`<path d="M${P[0][0]},${H-B} ${P.map(q=>'L'+q).join(' ')} L${P.at(-1)[0]},${H-B}Z" fill="var(--acc)" opacity=".12"/>`;
+    h+=`<polyline points="${P.map(q=>q.join(',')).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="miter"/>`;
+  }
+  P.forEach((q,i)=>h+=`<rect x="${q[0]-(i===P.length-1?5:3.5)}" y="${q[1]-(i===P.length-1?5:3.5)}" width="${i===P.length-1?10:7}" height="${i===P.length-1?10:7}" fill="var(--acc)"/>`);
+  h+=`<line id="cur" y1="${T}" y2="${H-B}" stroke="var(--mut)" stroke-dasharray="3 3" visibility="hidden"/>`;
+  svg.innerHTML=h;svg._P=P;
+  show(svg,P.length-1,false);
+}
+function show(svg,i,line=true){
+  const p=svg._p[i],rd=svg._rd,c=svg.querySelector('#cur');if(!p)return;
+  if(rd)rd.innerHTML=`${esc(fd(p.d,true))} · <b>${esc(fmt(p.v))}${esc(svg._u)}</b>${p.note?' · '+esc(p.note):''}`;
+  if(c){c.setAttribute('x1',svg._P[i][0]);c.setAttribute('x2',svg._P[i][0]);c.setAttribute('visibility',line?'visible':'hidden')}
+}
+const ro=new ResizeObserver(es=>es.forEach(e=>draw(e.target)));
+function hook(svg){
+  ro.observe(svg);
+  svg.addEventListener('pointermove',e=>{const P=svg._P;if(!P)return;const r=svg.getBoundingClientRect(),mx=e.clientX-r.left;let bi=0,bd=1e9;P.forEach((q,i)=>{const d=Math.abs(q[0]-mx);if(d<bd){bd=d;bi=i}});show(svg,bi)});
+  svg.addEventListener('pointerleave',()=>svg._P&&show(svg,svg._P.length-1,false));
+}
+hook($('#ochart'));
+
+/* ---------- overview ---------- */
+function overview(){
+  $('#pchips').innerHTML=['Alla',...PROGS].map(p=>`<button class="chip${p===prog?' on':''}" data-p="${p}">${p==='Alla'?'Alla pass':p}</button>`).join('');
+  const exs=list().filter(e=>prog==='Alla'||e.prog===prog);
+  const dates=[...new Set(exs.flatMap(e=>(e.hist||[]).map(h=>h.d)))].sort();
+  const pts=dates.map(D=>{let s=0,n=0;exs.forEach(e=>{const h=(e.hist||[]).filter(x=>x.d<=D);const bw=isBW(e),f=(e.hist||[])[0],b=f&&metric(f,'e',bw);if(!(b>0))return;n++;if(h.length)s+=metric(h.at(-1),'e',bw)/b;else s+=1});return{d:D,v:n?s/n*100:100,note:'snitt av '+n+' övningar'}});
+  const last=pts.at(-1)?.v??100,chg=last-100;
+  const nLogs=exs.reduce((a,e)=>a+Math.max(0,(e.hist||[]).length-1),0);
+  $('#kpis').innerHTML=`<div class="kpi"><small>Styrka sedan start</small><b class="${chg>0.05?'up':''}">${chg>=0?'+':''}${esc(fmt(chg))} %</b></div><div class="kpi"><small>Förbättringar loggade</small><b>${nLogs}</b></div><div class="kpi"><small>Senast ändrat</small><b>${dates.length?esc(fd(dates.at(-1))):'–'}</b></div>`;
+  chart($('#ochart'),$('#ord'),pts,'');
+  if(pts.length<2)$('#ord').innerHTML='Styrkeindex, 100 = där du började. Kurvan växer när du ändrar vikter och reps.';
+  // feed
+  const ch=[];
+  exs.forEach(e=>{const h=e.hist||[];for(let i=1;i<h.length;i++){const a=h[i-1],b=h[i],p=[];
+    if(String(a.w)!==String(b.w))p.push(`${fmt(num(a.w))} → ${fmt(num(b.w))} kg`);
+    if((a.s||[]).join('/')!==(b.s||[]).join('/'))p.push(`reps ${(a.s||[]).filter(Boolean).join('/')||'–'} → ${(b.s||[]).filter(Boolean).join('/')||'–'}`);
+    if(String(a.t)!==String(b.t))p.push(`mål ${b.t}`);
+    const up=metric(b,'e',isBW(e))>metric(a,'e',isBW(e));
+    if(p.length)ch.push({d:b.d,e,txt:p.join(', '),up})}});
+  ch.sort((a,b)=>b.d.localeCompare(a.d));
+  $('#feed').innerHTML=ch.length?ch.slice(0,10).map(c=>`<li><time>${esc(fd(c.d))}</time><span><a href="#ex-${esc(c.e.id)}">${esc(c.e.name)}</a> <span class="${c.up?'ch-up':''}">${esc(c.txt)}</span></span></li>`).join(''):'<li class="empty">Inga ändringar ännu. Ändra en siffra i tabellerna nedan så loggas den med dagens datum.</li>';
+  const all=[...EX.values()].map(e=>e.at).filter(Boolean).sort();
+  $('#stamp').textContent=all.length?'Senast ändrad '+new Date(all.at(-1)).toLocaleString('sv-SE',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):(ready?'Inga övningar än':'Laddar…');
+}
+$('#pchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;prog=b.dataset.p;overview()});
+
+/* ---------- tables ---------- */
+let sig='';
+const sigOf=()=>list().map(e=>e.id+'|'+e.prog+'|'+e.name).join(';');
+function rowHTML(e){
+  const s=e.s||[];
+  return `<tr data-id="${esc(e.id)}"><th><a href="#ex-${esc(e.id)}">${esc(e.name)}</a></th>${[0,1,2].map(i=>`<td><input data-f="s" data-i="${i}" value="${esc(s[i]??'')}" placeholder="–" aria-label="${esc(e.name)} set ${i+1}"></td>`).join('')}<td><input data-f="t" value="${esc(e.t??'')}" placeholder="–" aria-label="${esc(e.name)} mål reps"></td><td class="w"><input data-f="w" inputmode="decimal" value="${esc(e.w??'')}" placeholder="0" aria-label="${esc(e.name)} vikt"><span>kg</span></td></tr>`;
+}
+function tables(){
+  const box=$('#tables'),focus=box.contains(document.activeElement);
+  const s=sigOf();
+  if(s!==sig&&!focus){
+    sig=s;const L=list();
+    box.innerHTML=PROGS.map(p=>{const rows=L.filter(e=>e.prog===p);return `<h2>${p}</h2><div class="scroll"><table><thead><tr><th>Övning</th><th>Set 1</th><th>Set 2</th><th>Set 3</th><th>Mål reps</th><th>Vikt</th></tr></thead><tbody>${rows.map(rowHTML).join('')}</tbody></table></div><button class="add" data-add="${p}">+ Lägg till övning</button>`}).join('');
+    return;
+  }
+  // patch values in place
+  box.querySelectorAll('tr[data-id]').forEach(tr=>{const e=EX.get(tr.dataset.id);if(!e)return;tr.querySelectorAll('input').forEach(inp=>{if(inp===document.activeElement)return;const v=inp.dataset.f==='s'?(e.s||[])[+inp.dataset.i]??'':e[inp.dataset.f]??'';if(inp.value!==String(v))inp.value=v})});
+}
+$('#tables').addEventListener('focusout',()=>setTimeout(()=>{if(!$('#tables').contains(document.activeElement)&&sigOf()!==sig)tables()},0));
+$('#tables').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur()});
+$('#tables').addEventListener('change',e=>{
+  const inp=e.target,tr=inp.closest('tr[data-id]');if(!tr)return;
+  if(saveVals(tr.dataset.id,inp.dataset.f,+inp.dataset.i,inp.value.trim())){const td=inp.parentElement;td.classList.remove('flash');void td.offsetWidth;td.classList.add('flash')}
+});
+$('#tables').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)openSheet(b.dataset.add)});
+
+/* ---------- writes ---------- */
+const qs={};
+function write(id,fn){qs[id]=(qs[id]||Promise.resolve()).then(fn).catch(err=>{console.error(err);toast('Kunde inte spara: '+(err?.message||'försök igen'))})}
+function saveVals(id,f,i,v){
+  const e=EX.get(id);if(!e||!db){if(!db)toast('Inte ansluten, ändringen sparades inte');return false}
+  if(f==='w')v=v.replace(/\s*kg$/i,'').replace(',','.');
+  if(f==='s'&&/^[–-]$/.test(v))v='';
+  const cur={s:[...(e.s||['','',''])],w:e.w??'',t:e.t??''};
+  if(f==='s')cur.s[i]=v;else cur[f]=v;
+  if(cur.s.join('|')===(e.s||[]).join('|')&&String(cur.w)===String(e.w??'')&&String(cur.t)===String(e.t??''))return false;
+  const d=today(),hist=[...(e.hist||[])],en={d,s:cur.s,w:cur.w,t:cur.t};
+  const k=hist.findIndex(h=>h.d===d);
+  if(k>=0)hist[k]=en;else{hist.push(en);hist.sort((a,b)=>a.d.localeCompare(b.d))}
+  const at=new Date().toISOString();
+  EX.set(id,{...e,...cur,hist,at});
+  write(id,()=>db.doc('ex/'+id).update({s:cur.s,w:cur.w,t:cur.t,hist,at}));
+  overview();
+  toast('Sparat '+fd(d));
+  return true;
+}
+
+/* ---------- detail ---------- */
+function detail(id){
+  const e=EX.get(id),v=$('#detV');
+  if(!e){v.innerHTML=ready?'<p class="empty">Övningen finns inte längre.</p>':'<p class="empty">Laddar…</p>';return}
+  const bw=isBW(e);if(bw&&kind==='e')kind='r';
+  const h=e.hist||[];
+  const kinds=bw?[['r','Reps totalt']]:[['e','Styrka (1RM)'],['w','Vikt'],['r','Reps totalt'],['v','Volym']];
+  if(!kinds.some(k=>k[0]===kind))kind=kinds[0][0];
+  const unit={e:' kg',w:' kg',r:' reps',v:' kg'}[kind];
+  const pts=h.map(x=>({d:x.d,v:metric(x,kind,bw),note:(x.s||[]).filter(Boolean).join('/')+(num(x.w)>0?' × '+fmt(num(x.w))+' kg':'')}));
+  const a=pts[0]?.v,b=pts.at(-1)?.v,pc=a>0?(b/a-1)*100:0;
+  const focus=v.contains(document.activeElement)&&document.activeElement.id==='dName';
+  if(!v.dataset.id||v.dataset.id!==id||!focus){
+  v.dataset.id=id;
+  v.innerHTML=`<p class="stamp">${e.at?'Senast ändrad '+esc(new Date(e.at).toLocaleDateString('sv-SE',{day:'numeric',month:'long',year:'numeric'})):''}</p>
+  <input class="title-in" id="dName" value="${esc(e.name)}" aria-label="Namn">
+  <p class="sub">${esc(e.prog)} · mål ${esc(e.t||'–')} reps</p>
+  <div class="kpis"><div class="kpi"><small>Start</small><b>${esc(fmt(a))}</b></div><div class="kpi"><small>Nu</small><b>${esc(fmt(b))}</b></div><div class="kpi"><small>Förändring</small><b class="${pc>0.05?'up':''}">${pc>=0?'+':''}${esc(fmt(pc))} %</b></div></div>
+  ${kinds.length>1?`<div class="seg" id="seg">${kinds.map(k=>`<button data-k="${k[0]}" class="${k[0]===kind?'on':''}">${k[1]}</button>`).join('')}</div>`:''}
+  <div class="chartbox"><div class="rd" id="drd"></div><svg class="ch" id="dchart"></svg></div>
+  <p class="sub" style="margin-top:8px">${kind==='e'?'Uppskattat max för en repetition, räknat på bästa setet och vikten.':kind==='v'?'Vikt gånger alla reps.':''}</p>
+  <h2 style="font-size:22px">Historik</h2>
+  <div class="scroll"><table class="hist"><thead><tr><th>Datum</th><th>Set 1</th><th>Set 2</th><th>Set 3</th><th>Mål</th><th>Vikt</th><th></th></tr></thead><tbody>
+  ${h.map((x,i)=>`<tr><td>${esc(fd(x.d,true))}</td>${[0,1,2].map(j=>`<td>${esc((x.s||[])[j]||'–')}</td>`).join('')}<td>${esc(x.t||'–')}</td><td>${esc(fmt(num(x.w)))} kg</td><td class="del"><button data-del="${i}" aria-label="Ta bort ${esc(fd(x.d,true))}">×</button></td></tr>`).reverse().join('')}
+  </tbody></table></div>
+  <button class="danger" id="dDel">Ta bort övningen</button>`;
+  const svg=$('#dchart');hook(svg);
+  }
+  chart($('#dchart'),$('#drd'),pts,unit);
+  if(pts.length<2&&$('#drd'))$('#drd').innerHTML=pts.length?`${esc(fd(pts[0].d,true))} · <b>${esc(fmt(pts[0].v))}${esc(unit)}</b> · grafen fylls på när du ändrar värdena`:'';
+}
+$('#detV').addEventListener('click',e=>{
+  const id=$('#detV').dataset.id,ex=EX.get(id);if(!ex)return;
+  const k=e.target.closest('[data-k]');if(k){kind=k.dataset.k;$('#detV').dataset.id='';detail(id);return}
+  const d=e.target.closest('[data-del]');
+  if(d){const i=+d.dataset.del;if(d.dataset.sure){const hist=(ex.hist||[]).filter((_,j)=>j!==i);EX.set(id,{...ex,hist});write(id,()=>db.doc('ex/'+id).update({hist}));$('#detV').dataset.id='';detail(id);toast('Borttagen')}else{d.dataset.sure=1;d.textContent='Ta bort?';d.parentElement.style.width='110px';d.style.width='auto';d.style.color='#ff453a';d.style.fontSize='14px'}return}
+  if(e.target.id==='dDel'){const b=e.target;if(b.dataset.sure){EX.delete(id);write(id,()=>db.doc('ex/'+id).delete());location.hash='';toast('Övningen togs bort')}else{b.dataset.sure=1;b.textContent='Tryck igen för att ta bort '+ex.name+' och all historik'}}
+});
+$('#detV').addEventListener('change',e=>{if(e.target.id!=='dName')return;const id=$('#detV').dataset.id,ex=EX.get(id),n=e.target.value.trim();if(!ex||!n||n===ex.name)return;EX.set(id,{...ex,name:n});write(id,()=>db.doc('ex/'+id).update({name:n}));toast('Namnet ändrat')});
+$('#detV').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='dName')e.target.blur()});
+
+/* ---------- routing ---------- */
+function route(){
+  const m=location.hash.match(/^#ex-([a-z0-9-]+)$/);
+  $('#noteV').hidden=!!m;$('#detV').hidden=!m;
+  if(m){$('#detV').dataset.id='';detail(m[1]);scrollTo(0,0)}else{overview();tables()}
+}
+function render(){const m=location.hash.match(/^#ex-([a-z0-9-]+)$/);if(m)detail(m[1]);else{overview();tables()}}
+addEventListener('hashchange',route);
+$('#back').addEventListener('click',()=>{if(location.hash.startsWith('#ex-'))location.hash='';else scrollTo({top:0,behavior:'smooth'})});
+
+/* ---------- menu, tools, sheet ---------- */
+$('#more').addEventListener('click',e=>{e.stopPropagation();$('#menu').classList.toggle('on')});
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))$('#menu').classList.remove('on')});
+const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('Kopierat')}catch{toast('Kunde inte kopiera')}};
+const asText=()=>PROGS.map(p=>p+'\n'+list().filter(e=>e.prog===p).map(e=>`${e.name}: ${(e.s||[]).map(x=>x||'–').join(' / ')} (mål ${e.t||'–'}) ${e.w||0} kg`).join('\n')).join('\n\n');
+$('#share').addEventListener('click',()=>copy(asText()));
+$('#menu').addEventListener('click',e=>{const a=e.target.dataset.act;if(!a)return;$('#menu').classList.remove('on');
+  if(a==='new')openSheet();if(a==='text')copy(asText());if(a==='json')copy(JSON.stringify(list(),null,1));if(a==='logout'&&sb)sb.auth.signOut().then(()=>location.reload());if(a==='import')$('#impbg').classList.add('on');if(a==='overview'){location.hash='';setTimeout(()=>$('#over').scrollIntoView({behavior:'smooth'}),30)}});
+const goNote=fn=>{if(location.hash){location.hash='';setTimeout(fn,30)}else fn()};
+$('#tOver').addEventListener('click',()=>goNote(()=>$('#over').scrollIntoView({behavior:'smooth'})));
+$('#tHist').addEventListener('click',()=>goNote(()=>$('#feedH').scrollIntoView({behavior:'smooth'})));
+$('#tTop').addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+$('#compose').addEventListener('click',()=>openSheet());
+$('#nProg').innerHTML=PROGS.map(p=>`<option>${p}</option>`).join('');
+function openSheet(p){const m=location.hash.match(/^#ex-(.+)$/);$('#nProg').value=p||(m&&EX.get(m[1])?.prog)||'PUSH';$('#nName').value='';$('#nT').value='';$('#nW').value='';$('#sheetbg').classList.add('on');setTimeout(()=>$('#nName').focus(),50)}
+const closeSheet=()=>$('#sheetbg').classList.remove('on');
+$('#nCancel').addEventListener('click',closeSheet);
+$('#sheetbg').addEventListener('click',e=>{if(e.target.id==='sheetbg')closeSheet()});
+$('#sheet').addEventListener('submit',e=>{
+  e.preventDefault();if(!db){toast('Inte ansluten');return}
+  const name=$('#nName').value.trim(),p=$('#nProg').value;if(!name)return;
+  const id=(p+'-'+name).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)+'-'+Math.random().toString(36).slice(2,6);
+  const ord=Math.max(0,...list().filter(x=>x.prog===p).map(x=>x.ord||0))+1;
+  const w=$('#nW').value.trim().replace(',','.'),t=$('#nT').value.trim(),at=new Date().toISOString();
+  const doc={name,prog:p,ord,s:['','',''],t,w,at,hist:[{d:today(),s:['','',''],w,t}]};
+  EX.set(id,{id,...doc});write(id,()=>db.doc('ex/'+id).set(doc));
+  closeSheet();location.hash='';render();toast(name+' tillagd');
+});
+
+
+/* ---------- lokalt läge: sparar i webbläsaren ---------- */
+const LK='albano-traningslogg-v1';
+const lget=()=>{try{return JSON.parse(localStorage.getItem(LK)||'null')}catch{return null}};
+const lput=()=>{try{localStorage.setItem(LK,JSON.stringify([...EX.values()]))}catch(e){toast('Kunde inte spara i webbläsaren')}};
+async function localMode(){
+  local=true;$('#mLogout').hidden=true;
+  try{navigator.storage?.persist?.()}catch{}
+  db={doc:p=>{const id=p.slice(3);return{update:async()=>lput(),set:async()=>lput(),delete:async()=>lput()}}};
+  let rows=lget();
+  if(!rows){try{rows=await (await fetch('seed.json')).json();EX=new Map(rows.map(x=>[x.id,x]));lput()}catch{rows=[]}}
+  EX=new Map(rows.map(x=>[x.id,x]));ready=true;render();
+}
+let local=false;
+
+$('#impC').addEventListener('click',()=>$('#impbg').classList.remove('on'));
+$('#imp').addEventListener('submit',async e=>{e.preventDefault();let rows;try{rows=JSON.parse($('#impT').value);if(!Array.isArray(rows))throw 0}catch{toast('Ogiltig data');return}
+  for(const r of rows){if(!r||!r.id||!r.name)continue;const x={id:String(r.id),name:String(r.name),prog:PROGS.includes(r.prog)?r.prog:'PUSH',ord:+r.ord||0,s:Array.isArray(r.s)?r.s.map(String):['','',''],t:String(r.t??''),w:String(r.w??''),at:r.at||new Date().toISOString(),hist:Array.isArray(r.hist)?r.hist:[]};
+    const had=EX.has(x.id);EX.set(x.id,x);const {id,...f}=x;await (had?db.doc('ex/'+id).update(f):db.doc('ex/'+id).set(f)).catch(()=>{})}
+  if(local)lput();$('#impbg').classList.remove('on');$('#impT').value='';render();toast('Importerat')});
+/* ---------- boot ---------- */
+route();
+const banner=(m,btn)=>{const b=$('#banner');b.textContent=m;if(btn){const x=document.createElement('button');x.className='add';x.style.border='0';x.textContent=btn.t;x.addEventListener('click',btn.f);b.append(' ',x)}b.classList.toggle('on',!!m)};
+let sb=null;
+const COLS='id,name,prog,ord,s,t,w,at,hist';
+const chk=r=>{if(r.error)throw r.error;return r};
+async function load(){
+  const r=await sb.from('exercises').select(COLS);
+  if(r.error){banner('Kunde inte hämta loggen: '+r.error.message);return}
+  if($('#tables').contains(document.activeElement))return;
+  EX=new Map(r.data.map(x=>[x.id,{...x,s:x.s||['','',''],hist:x.hist||[]}]));ready=true;
+  if(!r.data.length)banner('Din logg är tom.',{t:'Lägg in mina startvärden från Notes',f:seed});else banner('');
+  render();
+}
+async function seed(){
+  try{const rows=await (await fetch('seed.json')).json();const r=await sb.from('exercises').insert(rows.map(({id,name,prog,ord,s,t,w,at,hist})=>({id,name,prog,ord,s,t,w,at,hist})));chk(r);toast('Startvärden inlagda');load()}catch(e){toast('Kunde inte lägga in: '+(e.message||e))}
+}
+async function start(){
+  db={doc:p=>{const id=p.slice(3);return{
+    update:f=>sb.from('exercises').update(f).eq('id',id).then(chk),
+    set:f=>sb.from('exercises').insert({id,...f}).then(chk),
+    delete:()=>sb.from('exercises').delete().eq('id',id).then(chk)}}};
+  $('#loginbg').classList.remove('on');
+  await load();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
+}
+(async()=>{
+  if(!window.supabase||!window.SUPABASE_URL||!window.SUPABASE_KEY){localMode();return}
+  sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_KEY);
+  const {data}=await sb.auth.getSession();
+  if(data.session)start();else $('#loginbg').classList.add('on');
+  const msg=t=>$('#lMsg').textContent=t;
+  $('#login').addEventListener('submit',async e=>{e.preventDefault();msg('Loggar in…');const r=await sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPass').value});if(r.error)msg('Fel: '+r.error.message);else start()});
+  $('#lSignup').addEventListener('click',async()=>{if(!$('#login').reportValidity())return;msg('Skapar konto…');const r=await sb.auth.signUp({email:$('#lEmail').value.trim(),password:$('#lPass').value});if(r.error)msg('Fel: '+r.error.message);else if(r.data.session)start();else msg('Kolla din mejl och bekräfta kontot, logga sedan in här.')});
+})();
+}
+</script>
+</body>
+</html>
